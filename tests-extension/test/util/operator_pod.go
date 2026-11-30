@@ -61,7 +61,9 @@ func RestartOperatorPod(
 	var newPodName string
 	var newPodCreatedAt time.Time
 	pollErr := wait.PollUntilContextTimeout(ctx, 2*time.Second, timeout, true, func(ctx context.Context) (bool, error) {
-		pods, err := kubeClient.CoreV1().Pods(InsightsNamespace).List(ctx, metav1.ListOptions{
+		callCtx, cancel := apiCallCtx(ctx)
+		defer cancel()
+		pods, err := kubeClient.CoreV1().Pods(InsightsNamespace).List(callCtx, metav1.ListOptions{
 			LabelSelector: OperatorPodLabelSelector,
 		})
 		if err != nil {

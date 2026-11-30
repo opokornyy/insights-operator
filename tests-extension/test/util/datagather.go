@@ -92,19 +92,25 @@ func ListPeriodicDataGathersCreatedAfter(
 func ConsistentlyNoPeriodicDataGather(
 	ctx context.Context, insightsClient insightsclientset.Interface, since time.Time, duration time.Duration,
 ) error {
+	var observeErr error
+
 	pollErr := wait.PollUntilContextTimeout(ctx, 5*time.Second, duration, true, func(ctx context.Context) (bool, error) {
 		callCtx, cancel := apiCallCtx(ctx)
 		defer cancel()
-
 		names, err := ListPeriodicDataGathersCreatedAfter(callCtx, insightsClient, since)
 		if err != nil {
-			return false, err
+			observeErr = fmt.Errorf("failed to check for periodic DataGathers: %w", err)
+			return false, observeErr
 		}
 		if len(names) > 0 {
-			return false, fmt.Errorf("expected no periodic DataGather to be created, but found: %v", names)
+			observeErr = fmt.Errorf("expected no periodic DataGather to be created, but found: %v", names)
+			return false, observeErr
 		}
 		return false, nil
 	})
+	if observeErr != nil {
+		return observeErr
+	}
 	if pollErr != nil && !wait.Interrupted(pollErr) {
 		return pollErr
 	}
@@ -123,7 +129,6 @@ func WaitForNewPeriodicDataGather(
 	pollErr := wait.PollUntilContextTimeout(ctx, 5*time.Second, timeout, true, func(ctx context.Context) (bool, error) {
 		callCtx, cancel := apiCallCtx(ctx)
 		defer cancel()
-
 		names, err := ListPeriodicDataGathersCreatedAfter(callCtx, insightsClient, since)
 		if err != nil {
 			return false, err

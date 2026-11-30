@@ -33,7 +33,8 @@
     "resources": {
       "isolation": {
         "conflict": [
-          "insights-datagather-cr"
+          "insights-datagather-cr",
+          "insights-config-configmap"
         ]
       }
     },
@@ -51,7 +52,8 @@
     "resources": {
       "isolation": {
         "conflict": [
-          "insights-datagather-cr"
+          "insights-datagather-cr",
+          "insights-config-configmap"
         ]
       }
     },
@@ -69,7 +71,8 @@
     "resources": {
       "isolation": {
         "conflict": [
-          "insights-datagather-cr"
+          "insights-datagather-cr",
+          "insights-config-configmap"
         ]
       }
     },
@@ -87,7 +90,8 @@
     "resources": {
       "isolation": {
         "conflict": [
-          "insights-datagather-cr"
+          "insights-datagather-cr",
+          "insights-config-configmap"
         ]
       }
     },
@@ -95,6 +99,60 @@
     "codeLocations": [
       "github.com/openshift/insights-operator/tests-extension/test/gathering/periodic_config.go:159",
       "github.com/openshift/insights-operator/tests-extension/test/gathering/periodic_config.go:203"
+    ],
+    "lifecycle": "blocking",
+    "environmentSelector": {}
+  },
+  {
+    "name": "[sig-insights][Feature:RuntimeExtractor] runtime extractor controller lifecycle deploys a healthy insights-runtime-extractor DaemonSet by default",
+    "labels": {},
+    "resources": {
+      "isolation": {
+        "conflict": [
+          "insights-config-configmap"
+        ]
+      }
+    },
+    "source": "openshift:payload:insights-operator",
+    "codeLocations": [
+      "github.com/openshift/insights-operator/tests-extension/test/runtimeextractor/controller.go:29",
+      "github.com/openshift/insights-operator/tests-extension/test/runtimeextractor/controller.go:30"
+    ],
+    "lifecycle": "blocking",
+    "environmentSelector": {}
+  },
+  {
+    "name": "[sig-insights][Feature:RuntimeExtractor] runtime extractor controller lifecycle tears down the insights-runtime-extractor DaemonSet when dataReporting.disableRuntimeExtractor is set, and recreates it when unset",
+    "labels": {},
+    "resources": {
+      "isolation": {
+        "conflict": [
+          "insights-config-configmap"
+        ]
+      }
+    },
+    "source": "openshift:payload:insights-operator",
+    "codeLocations": [
+      "github.com/openshift/insights-operator/tests-extension/test/runtimeextractor/controller.go:29",
+      "github.com/openshift/insights-operator/tests-extension/test/runtimeextractor/controller.go:39"
+    ],
+    "lifecycle": "blocking",
+    "environmentSelector": {}
+  },
+  {
+    "name": "[sig-insights][Feature:RuntimeExtractor] runtime extractor controller lifecycle reverts an externally changed container image on the insights-runtime-extractor DaemonSet",
+    "labels": {},
+    "resources": {
+      "isolation": {
+        "conflict": [
+          "insights-config-configmap"
+        ]
+      }
+    },
+    "source": "openshift:payload:insights-operator",
+    "codeLocations": [
+      "github.com/openshift/insights-operator/tests-extension/test/runtimeextractor/controller.go:29",
+      "github.com/openshift/insights-operator/tests-extension/test/runtimeextractor/controller.go:77"
     ],
     "lifecycle": "blocking",
     "environmentSelector": {}

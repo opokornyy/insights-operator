@@ -49,7 +49,9 @@ func WaitForDataGatherRecorded(
 	var latest *insightsv1.DataGather
 
 	pollErr := wait.PollUntilContextTimeout(ctx, 5*time.Second, timeout, true, func(ctx context.Context) (bool, error) {
-		dg, err := insightsClient.InsightsV1().DataGathers().Get(ctx, name, metav1.GetOptions{})
+		callCtx, cancel := apiCallCtx(ctx)
+		defer cancel()
+		dg, err := insightsClient.InsightsV1().DataGathers().Get(callCtx, name, metav1.GetOptions{})
 		if err != nil {
 			return false, err
 		}
@@ -104,7 +106,9 @@ func WaitForGatheringJobTerminal(
 	var latest *batchv1.Job
 
 	pollErr := wait.PollUntilContextTimeout(ctx, 5*time.Second, timeout, true, func(ctx context.Context) (bool, error) {
-		job, err := kubeClient.BatchV1().Jobs(InsightsNamespace).Get(ctx, name, metav1.GetOptions{})
+		callCtx, cancel := apiCallCtx(ctx)
+		defer cancel()
+		job, err := kubeClient.BatchV1().Jobs(InsightsNamespace).Get(callCtx, name, metav1.GetOptions{})
 		if apierrors.IsNotFound(err) {
 			return false, nil
 		}

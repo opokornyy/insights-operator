@@ -73,7 +73,9 @@ func WaitForPVCBound(
 ) (*corev1.PersistentVolumeClaim, error) {
 	var latest *corev1.PersistentVolumeClaim
 	err := wait.PollUntilContextTimeout(ctx, 2*time.Second, timeout, true, func(ctx context.Context) (bool, error) {
-		pvc, err := kubeClient.CoreV1().PersistentVolumeClaims(InsightsNamespace).Get(ctx, name, metav1.GetOptions{})
+		callCtx, cancel := apiCallCtx(ctx)
+		defer cancel()
+		pvc, err := kubeClient.CoreV1().PersistentVolumeClaims(InsightsNamespace).Get(callCtx, name, metav1.GetOptions{})
 		if err != nil {
 			return false, err
 		}
