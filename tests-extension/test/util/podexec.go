@@ -139,7 +139,9 @@ func CreateArchiveReaderPod(
 
 	var latest *corev1.Pod
 	err := wait.PollUntilContextTimeout(ctx, 2*time.Second, readyTimeout, true, func(ctx context.Context) (bool, error) {
-		p, err := kubeClient.CoreV1().Pods(InsightsNamespace).Get(ctx, name, metav1.GetOptions{})
+		callCtx, cancel := apiCallCtx(ctx)
+		defer cancel()
+		p, err := kubeClient.CoreV1().Pods(InsightsNamespace).Get(callCtx, name, metav1.GetOptions{})
 		if err != nil {
 			return false, err
 		}
@@ -155,7 +157,9 @@ func CreateArchiveReaderPod(
 	// Poll with a real (cheap) exec until the pod actually accepts one,
 	// instead of letting the first real exec from a caller race it.
 	err = wait.PollUntilContextTimeout(ctx, 1*time.Second, readyTimeout, true, func(ctx context.Context) (bool, error) {
-		_, err := execInPod(ctx, kubeClient, cfg, name, []string{"true"})
+		callCtx, cancel := apiCallCtx(ctx)
+		defer cancel()
+		_, err := execInPod(callCtx, kubeClient, cfg, name, []string{"true"})
 		return err == nil, nil
 	})
 	if err != nil {

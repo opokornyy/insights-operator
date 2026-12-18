@@ -21,6 +21,24 @@ import (
 // whether the archive was written, independent of upload/processing.
 const dataRecordedConditionType = "DataRecorded"
 
+// apiCallTimeout bounds a single API call made from inside a
+// wait.PollUntilContextTimeout condition.
+const apiCallTimeout = 30 * time.Second
+
+// apiCallCtx returns a context for one API call inside a poll condition.
+//
+// PollUntilContextTimeout shares a single shrinking deadline across every
+// attempt, so late calls start with too little time left and the client rate
+// limiter fails them outright ("rate: Wait(n=1) would exceed context
+// deadline") regardless of API server health. Wrapping in a plain
+// context.WithTimeout does not help: it still clamps to parent's sooner
+// deadline. Hence WithoutCancel, which drops parent's deadline before
+// applying a fresh one -- safe only because callers pass context.Background()
+// today, so there is no real cancellation to lose. Caller must cancel.
+func apiCallCtx(parent context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(parent), apiCallTimeout)
+}
+
 // WaitForDataGatherRecorded polls the named DataGather until its DataRecorded
 // condition is True (returning the final DataGather), False (returning an
 // error built from the condition's message immediately), or the timeout
@@ -31,7 +49,9 @@ func WaitForDataGatherRecorded(
 	var latest *insightsv1.DataGather
 
 	pollErr := wait.PollUntilContextTimeout(ctx, 5*time.Second, timeout, true, func(ctx context.Context) (bool, error) {
-		dg, err := insightsClient.InsightsV1().DataGathers().Get(ctx, name, metav1.GetOptions{})
+		callCtx, cancel := apiCallCtx(ctx)
+		defer cancel()
+		dg, err := insightsClient.InsightsV1().DataGathers().Get(callCtx, name, metav1.GetOptions{})
 		if err != nil {
 			return false, err
 		}
@@ -86,7 +106,9 @@ func WaitForGatheringJobTerminal(
 	var latest *batchv1.Job
 
 	pollErr := wait.PollUntilContextTimeout(ctx, 5*time.Second, timeout, true, func(ctx context.Context) (bool, error) {
-		job, err := kubeClient.BatchV1().Jobs(InsightsNamespace).Get(ctx, name, metav1.GetOptions{})
+		callCtx, cancel := apiCallCtx(ctx)
+		defer cancel()
+		job, err := kubeClient.BatchV1().Jobs(InsightsNamespace).Get(callCtx, name, metav1.GetOptions{})
 		if apierrors.IsNotFound(err) {
 			return false, nil
 		}
